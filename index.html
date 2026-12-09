@@ -706,6 +706,55 @@
         gap: 8px;
       }
 
+      /* Return Procedure Guide */
+      .guide-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .guide-item {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .guide-item:first-child {
+        padding-top: 0;
+      }
+
+      .guide-item:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .guide-step-title {
+        margin: 0 0 4px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .guide-step-desc {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.55;
+      }
+
+      .guide-notice {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-hairline);
+        font-size: 12.5px;
+        color: var(--text-muted);
+        line-height: 1.55;
+      }
+
+      .guide-notice strong {
+        color: var(--text-secondary);
+        font-weight: 600;
+      }
+
       @media (max-width: 960px) {
         .workspace-grid {
           grid-template-columns: 1fr;
@@ -751,6 +800,7 @@
           <a href="#register-section">분실물 등록</a>
           <a href="#list-section">보관 목록</a>
           <a href="#calculator-section">보관 기한 계산기</a>
+          <a href="#return-guide-section">반환 안내</a>
         </nav>
 
         <div class="topbar-actions">
@@ -900,8 +950,9 @@
           </section>
         </div>
 
-        <!-- 보관 기한 계산기 섹션 -->
-        <aside id="calculator-section" class="panel" aria-labelledby="calc-heading">
+        <div class="stack-col">
+          <!-- 보관 기한 계산기 섹션 -->
+          <aside id="calculator-section" class="panel" aria-labelledby="calc-heading">
           <div class="panel-header">
             <div>
               <h2 id="calc-heading" class="panel-title">보관 기한 계산기</h2>
@@ -959,7 +1010,49 @@
             </div>
             <p id="calcFormulaNote" class="calc-formula-note"></p>
           </div>
-        </aside>
+          </aside>
+
+          <!-- 반환 방법 안내 섹션 -->
+          <section id="return-guide-section" class="panel" aria-labelledby="return-guide-heading">
+            <div class="panel-header">
+              <div>
+                <h2 id="return-guide-heading" class="panel-title">반환 방법 안내</h2>
+                <p class="panel-desc">분실물 수령 및 반환 완료 처리 시 확인해야 할 표준 절차입니다.</p>
+              </div>
+            </div>
+
+            <ol class="guide-list">
+              <li class="guide-item">
+                <h3 class="guide-step-title">01. 보관 여부 및 물품 확인</h3>
+                <p class="guide-step-desc">
+                  보관 목록에서 물품명·분류·발견 장소를 조회하여 현재 상태가 ‘보관중’인지 확인합니다.
+                </p>
+              </li>
+              <li class="guide-item">
+                <h3 class="guide-step-title">02. 본인 확인 및 소유 검증</h3>
+                <p class="guide-step-desc">
+                  신분증(학생증·사원증 등)으로 수령인을 확인하고, 물품의 세부 특징(색상, 외관, 내부 소지품 등)을 대조합니다. 대리 수령 시에는 소유자 연락 확인이 필요합니다.
+                </p>
+              </li>
+              <li class="guide-item">
+                <h3 class="guide-step-title">03. 수령 확인 및 물품 인계</h3>
+                <p class="guide-step-desc">
+                  인계 일시와 수령인 확인 기록을 남긴 뒤 분실물을 직접 전달합니다.
+                </p>
+              </li>
+              <li class="guide-item">
+                <h3 class="guide-step-title">04. 시스템 상태 ‘반환 완료’ 처리</h3>
+                <p class="guide-step-desc">
+                  물품을 전달한 즉시 목록에서 해당 항목의 [반환 완료] 버튼을 눌러 상태를 ‘반환 완료’로 변경합니다.
+                </p>
+              </li>
+            </ol>
+
+            <div class="guide-notice">
+              <strong>유의 사항</strong> · 보관 기한 계산기에서 ‘이관 대상’으로 판정된 물품은 내부 보관 기한이 경과한 항목이므로 관할 유실물센터 또는 총괄 보관처로 이관 절차를 진행하세요.
+            </div>
+          </section>
+        </div>
       </div>
     </main>
 
