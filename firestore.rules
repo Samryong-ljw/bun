@@ -18,28 +18,17 @@ service cloud.firestore {
       return resource.data;
     }
 
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isEmailVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
-    function isAdmin() {
-      return isEmailVerified() && (
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        request.auth.token.email == 'leelove5323@gmail.com'
-      );
-    }
-
     function isValidLostItem(data) {
       return data.keys().hasAll([
           'itemName',
           'category',
           'foundLocation',
+          'acquiredDate',
+          'custodyDays',
+          'storageLocation',
+          'memo',
+          'photoDataUrl',
           'status',
-          'ownerId',
           'createdAt',
           'updatedAt'
         ]) &&
@@ -47,64 +36,48 @@ service cloud.firestore {
           'itemName',
           'category',
           'foundLocation',
+          'acquiredDate',
+          'custodyDays',
+          'storageLocation',
+          'memo',
+          'photoDataUrl',
           'status',
-          'ownerId',
           'createdAt',
           'updatedAt'
         ]) &&
         data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 100 &&
         data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
         data.foundLocation is string && data.foundLocation.size() >= 1 && data.foundLocation.size() <= 120 &&
+        data.acquiredDate is string && data.acquiredDate.size() == 10 && data.acquiredDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.custodyDays is int && data.custodyDays >= 0 && data.custodyDays <= 36500 &&
+        data.storageLocation is string && data.storageLocation.size() <= 120 &&
+        data.memo is string && data.memo.size() <= 300 &&
+        data.photoDataUrl is string && data.photoDataUrl.size() <= 450000 &&
+        (data.photoDataUrl == '' || data.photoDataUrl.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')) &&
         data.status in ['보관중', '반환 완료'] &&
-        isValidId(data.ownerId) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
 
-    match /admins/{adminId} {
-      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
-      allow list, create, update, delete: if false;
-    }
-
     match /lostItems/{itemId} {
-      allow get: if isSignedIn() && isValidId(itemId) && (
-        existing().ownerId == request.auth.uid || isAdmin()
-      );
+      allow get: if isValidId(itemId);
+      allow list: if true;
 
-      allow list: if isSignedIn() && (
-        existing().ownerId == request.auth.uid || isAdmin()
-      );
-
-      allow create: if isEmailVerified() &&
-        isValidId(itemId) &&
+      allow create: if isValidId(itemId) &&
         isValidLostItem(incoming()) &&
-        incoming().ownerId == request.auth.uid &&
         incoming().status == '보관중' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
 
-      allow update: if isEmailVerified() &&
-        isValidId(itemId) &&
+      allow update: if isValidId(itemId) &&
         isValidLostItem(incoming()) &&
-        (existing().ownerId == request.auth.uid || isAdmin()) &&
-        incoming().ownerId == existing().ownerId &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
-        (
-          (
-            existing().status == '보관중' &&
-            incoming().status == '반환 완료' &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
-          ) ||
-          (
-            isAdmin() &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['itemName', 'category', 'foundLocation', 'status', 'updatedAt'])
-          )
-        );
+        existing().status == '보관중' &&
+        incoming().status == '반환 완료' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
 
-      allow delete: if isEmailVerified() &&
-        isValidId(itemId) &&
-        (existing().ownerId == request.auth.uid || isAdmin());
+      allow delete: if isValidId(itemId);
     }
   }
 }
